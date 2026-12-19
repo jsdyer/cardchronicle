@@ -1,16 +1,29 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "cardchronicle",
+  "title": "Card Chronicle",
+  "description": "Find the Magic sets from the year you started playing. Compare release calendars and set sizes across two years.",
+  "category": "media",
+  "tags": [
+    "Magic the Gathering",
+    "MTG",
+    "MTGJSON",
+    "trading cards",
+    "collection",
+    "release dates",
+    "timeline",
+    "MTG set codes",
+    "expansions",
+    "1993",
+    "Alpha",
+    "Arabian Nights"
+  ],
+  "icon": "layers",
+  "url": "/cardchronicle/",
+  "source": "https://github.com/jsdyer/cardchronicle",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "A dated MTGJSON SetList supplies release dates, set codes, types and sizes. Partial previews stay separate."
   }
 }

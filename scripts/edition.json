@@ -1,0 +1,11 @@
+{
+  "source": "https://mtgjson.com/api/v5/SetList.json.xz",
+  "sha256": "2bc1cdd4da688873e4db86787f8404e959b0eb2ac317703f899e517766e35a43",
+  "edition": "2026-12-18",
+  "version": "5.3.0+20261218",
+  "count": 885,
+  "previewCount": 6,
+  "maxDownloadBytes": 16000000,
+  "maxUnpackedBytes": 64000000,
+  "outputSha256": "accc2986509ad2a9a3ad0a104ad5dbef3becd10c7996319c68d99ec56883a2cb"
+}

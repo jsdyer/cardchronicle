@@ -35,6 +35,20 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_dataset_uses_published_edition(self):
+        build(self.root)
+        page = (self.root / "dist/index.html").read_text()
+        data = json.loads((self.root / "dist/data/sets.json").read_text())
+        graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page).group(1))
+        app, dataset = graph["@graph"]
+        self.assertEqual(app["about"][0]["@id"], dataset["@id"])
+        self.assertEqual(dataset["version"], data["version"])
+        self.assertEqual(dataset["temporalCoverage"], "1993-08-05/2027-04-09")
+        self.assertIn(dataset["description"], page)
+        self.assertIn(data["edition"], dataset["description"])
+        self.assertIn(str(data["count"]), dataset["description"])
+        self.assertEqual(dataset["distribution"]["contentUrl"], "https://coolcode.ca/cardchronicle/data/sets.json")
+
     def test_reporting_is_scoped_to_initialized_coolcode_tools(self):
         for owner, slug, enabled in [
             ("jsdyer", "coolcode-tool-template", False),
@@ -84,11 +98,12 @@ class BuildTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     build(self.root)
         manifest.write_text('[{"slug":"data","title":"Data","description":"Some data"}]')
-        (self.root / "web/data").mkdir()
+        (self.root / "web/data").mkdir(exist_ok=True)
         with self.assertRaisesRegex(ValueError, "collides"):
             build(self.root)
 
     def test_navigation_on_nested_pages_is_independent_of_counting(self):
+        self.edit(id="example", url="/example/", source="https://github.com/another-owner/example")
         folder = self.root / "web" / "records"
         folder.mkdir()
         for name, markup in {

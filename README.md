@@ -1,229 +1,87 @@
-# CoolCode browser tool template
+# Card Chronicle
 
-A starting point for independent tools at `coolcode.ca/<repo>/`: a working local-text
-example, responsive UI, Python standard-library build, Node tests, PR checks and Pages
-publication. No npm install is needed.
-
-## Using the example
+By Jeffrey Dyer · [Compare Magic release years](https://coolcode.ca/cardchronicle/)
 
 <!-- coolcode:guide -->
-The page opens with four city names and three cleaned lines. Edit the repeated Halifax entry to see the result change, or replace the example with your own list.
+Compare 1993 with 2023. MTGJSON lists four core or expansion codes in 1993 and five in 2023. Choose All types to see why two collectors’ editions raise the 1993 count to six. Search for ARN to see why Arabian Nights has a base size of 78 and a total size of 92.
 <!-- /coolcode:guide -->
 
-For a real tool, replace this paragraph with one or two plain-text sentences
-about an example, a limit or how to interpret the results. Keep the source,
-coverage, refresh behaviour and a worked example in this README as appropriate.
-When updating a tool, revise any details its behaviour has changed and keep the
-homepage's shorter data-source sentence in `tool.json` accurate.
-The hub imports the marked note into the catalogue README.
+## Explore a year or a set
 
-## One-time template setup
+- [Thirty years apart](https://coolcode.ca/cardchronicle/#year=1993&compare=2023) compares annual counts, monthly calendars and the underlying sets. Pick a bar to change the first year. Choosing an already selected year swaps the pair.
+- [Arabian Nights](https://coolcode.ca/cardchronicle/#set=ARN) opens its record, with the listed date, both sizes and a link to [MTGJSON’s current ARN data](https://mtgjson.com/api/v5/ARN.json). The source fields can differ between editions. MTGJSON’s total can include extra cards. The set list alone cannot identify exactly which extras explain a difference.
+- [Commander releases](https://coolcode.ca/cardchronicle/#year=2011&compare=2022&type=commander) compares the one code in 2011 with six in 2022. Codes count sets, not the individual decks inside them.
+- [Digital-only sets](https://coolcode.ca/cardchronicle/#year=2015&compare=2025&type=all&medium=digital) uses the online-only field. Some entries have a smaller total than base size. For example [OM1](https://coolcode.ca/cardchronicle/#set=OM1) reports 194 base cards and 189 total. Look for the Check label.
 
-Enable **Settings → General → Template repository** here. This repository does not
-need Pages enabled: its workflow builds/tests but intentionally skips deployment.
-New copies also skip deployment until `scripts/init.py` sets the tool ID to match
-their repository name. This lets you create the repo before configuring Pages.
+Search covers every year, set code, name, block and type. Try Mirage, a three-letter code, or a year and type together. Press Enter for the first result. A selection can broaden the type and format filters so the record is visible. Partial previews open in a separate list. **Copy link** shares the comparison. Open a set to get a link to its specific row.
 
-## Start a new tool
+## Source and limits
 
-1. Select **Use this template → Create a new repository**, choose owner `jsdyer`,
-   a unique lowercase name such as `my-tool`, and public visibility.
-2. Clone the new repository. Use Python 3.12+ and Node 24+.
-3. Set the identity, using a slug that matches the repository name:
+The fixed [MTGJSON SetList](https://mtgjson.com/downloads/all-files/#setlist) edition dated **18 December 2026**, version 5.3.0+20261218, contains 885 distinct codes. [Our saved extract](web/data/sets.json) keeps the codes, names, release dates, types, available blocks, online and regional flags, partial preview flags and both reported sizes. No card images, card text, deck lists, affiliate links or prices are included.
 
-```sh
-python3 scripts/init.py my-tool --title "My Tool" --description "Describe what this tool does." --theme clay
+- Historical comparisons cover 879 codes. The first listed date is 5 August 1993 for LEA. The last year, 2026, is partial. The six other rows carry a partial preview flag and a 2027 date. The tool excludes a row from history if **either** condition holds at the edition date. The browser clock never promotes a preview.
+- Each row counts once by release date. Same-day and regional codes remain separate. The default follows the source types core and expansion. All types includes promotional sets, tokens, memorabilia and other records. Changes in catalogue coverage can affect counts.
+- Digital only follows the true value of isOnlineOnly. Paper / mixed covers the false value, which cannot establish availability at a particular shop or on a particular platform. Outside US follows isForeignOnly where supplied. A missing flag makes no geographic claim.
+- The calendars show matching code counts per month with a common vertical scale. Yearly base sizes add every matching baseSetSize. The four 1993 core and expansion records are LEA 295, LEB 302, 2ED 302 and ARN 78, for a sum of 977. Reprinted cards count again. These sums cannot tell you how many different card designs existed.
+- MTGJSON may substitute totalSetSize when a base size is unavailable. There are 98 recorded zeros for base size and 70 records with a total below the base size in this edition. Both remain visible and flagged. Treat sums with these entries cautiously. See the [field definitions](https://mtgjson.com/data-models/set-list/).
+
+Search and calculations run in the browser. No local storage, API keys or sign-in are needed. Links store only selected years, filters and optional set codes in the URL fragment. Searches stay in memory. The CoolCode counter gets a tool ID. Opening a publisher link contacts that site.
+
+## Expand or customize
+
+Edit [web/config.mjs](web/config.mjs) to change the default comparison, core group, suggestion limit or examples. For instance, add the following entry inside the examples array.
+
+```js
+['Two expansion years', {year:'1996', compare:'2006', type:'expansion'}]
 ```
 
-Choose a starting palette that suits the subject and varies the look of neighbouring tools.
-`clay` uses warm terracotta, `orchid` uses lavender, `cobalt` pairs blue with gold,
-and `lagoon` pairs deep teal with coral. Clay, orchid and the original `forest` adapt to
-dark mode. Cobalt and lagoon stay dark. Omitting `--theme` preserves the current choice.
-You can also edit `data-theme` directly on the HTML element. Replace the example layout
-and customize the palette in `web/style.css`. Check populated results, labels, focus and
-print output. Give each chart a text equivalent and distinguish series beyond colour.
+The app derives available years, individual set types, counts and limits from the edition. No scheduled collection occurs. A manual review keeps later corrections and preview reclassifications from silently changing historical comparisons. Git preserves previous editions.
 
-Review the category, tags and icon in `tool.json`. `access: "browser"` tells the main
-catalogue that the tool works immediately without installation. `--owner` supports a different
-GitHub owner, but only projects owned by `jsdyer` inherit the CoolCode domain.
+The normal build uses the checked-in extract and makes no network request. To reproduce this extract from an original saved file, run the following command.
 
-4. Replace the example in `web/` and its tests. Open the real tool at a phone width. Can a
-   first-time visitor tell what is shown and try the main action? On a map, put the
-   selected place, meaning of the markers and observation date beside the map. On a
-   calculator, a labelled editable example can show the inputs and their result together.
-   If the tool needs the visitor’s own file or a live lookup, identify the input and what
-   they will get before asking for it. Update the privacy explanation, source attribution
-   and README for the finished tool. Keep the commitments link near the introduction on
-   the main page and each common-use page. Publish source and date details beside
-   data-backed results. Label external lookups and explain which inputs they send.
-5. Test and preview:
+```sh
+python3 scripts/import_sets.py --archive /path/to/SetList.json.xz
+```
+
+For a **new edition**, download the current [XZ file](https://mtgjson.com/api/v5/SetList.json.xz) and its [publisher checksum](https://mtgjson.com/api/v5/SetList.json.xz.sha256). Work outside the repository for the raw file. The following example prints the edition, inventory and digest for review.
+
+```sh
+curl -fsSL https://mtgjson.com/api/v5/SetList.json.xz -o /tmp/SetList.json.xz
+curl -fsSL https://mtgjson.com/api/v5/SetList.json.xz.sha256 -o /tmp/SetList.json.xz.sha256
+python3 - <<'PY'
+import hashlib, json, lzma, pathlib
+p = pathlib.Path('/tmp/SetList.json.xz')
+digest = hashlib.sha256(p.read_bytes()).hexdigest()
+assert digest == pathlib.Path(str(p) + '.sha256').read_text().strip()
+raw = json.load(lzma.open(p))
+rows, meta = raw['data'], raw['meta']
+pending = [r['code'] for r in rows if r.get('isPartialPreview') or r['releaseDate'] > meta['date']]
+print(meta, digest, len(rows), len(pending), pending)
+PY
+```
+
+1. Review the source changes and use the verified date, version, digest, row count and preview count in [scripts/edition.json](scripts/edition.json). Keep the size limits unless you have checked the size change.
+2. Run `python3 scripts/import_sets.py --archive /tmp/SetList.json.xz`. Omitting the archive downloads the current file only when its published checksum matches the reviewed edition. Check `git diff web/data/sets.json` for code additions, removed records, dates, size conflicts and changes to the example sets.
+3. Run `sha256sum web/data/sets.json` and update outputSha256 only after checking the generated extract. Review the tests and this guide for dated assertions. Reconcile the two calendars with the row lists. An invalid or unreviewed extract blocks the offline build.
+
+## Verify and publish
+
+Use Python 3.12 and Node 24. Only the browser checks need external packages.
 
 ```sh
 node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -v
 python3 scripts/build.py
-python3 -m http.server 8000 --directory dist
-```
-
-Open `http://localhost:8000/`. The example trims lines, skips blanks and removes exact
-duplicates, preserving first-seen order and capitalization. It processes the text in tab memory. Update that explanation if your app behaves differently.
-
-CI also tests the browser flow and mobile layout at a project subpath. Replace the
-sample assertions in `tests/browser_smoke.py` when implementing your own UI. To run
-that check locally (optional for ordinary preview):
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
 python3 -m pip install -r tests/browser-requirements.txt
-python3 -m playwright install --with-deps chromium
+python3 -m playwright install chromium
 python3 tests/browser_smoke.py
-```
-
-Playwright is a test-only dependency; the app and its static build do not use it.
-
-## Expand or customize
-
-Every implemented tool should replace this section with its actual configuration
-path and a working example. A small `config.json` can hold default entities,
-query presets, source choices and request limits. Those defaults should be useful
-starting points, while visitors can enter other valid inputs whenever the source
-supports them. Keep provider limits explicit and separate from the starter list.
-
-Derive counts, filters and item validation from the current data. Do not require
-exactly the initial number of items. Add a test that expands the configuration,
-and keep historical captures readable when their coverage differs from today's
-watchlist. Display the selected capture date accurately.
-
-Document which changes need only a normal code push and which also need a data
-refresh. Include the refresh command or exact GitHub workflow and input, followed
-by the publication step. A successful code build need not mean a new collection
-has been fetched. The starter itself has no external collection or refresh.
-
-## Navigation on public pages
-
-Every public page that can be opened directly should show the current tool
-home link and the CoolCode search box. This includes results, records, maps,
-guides and source notes. Keep ordinary HTML links usable without JavaScript.
-
-Run all page generators before `finish_navigation(stage)`. For initialized
-CoolCode projects this adds the finder alone where neither shared bundle
-already supplies it. It leaves visit counting unchanged. Redirects and HTML
-fragments are skipped. Mark isolated inputs, embed-only documents and
-standalone exports with `data-no-coolcode-layout` on the body and leave out
-shared scripts there. Shared navigation hides in frames and print. Verify
-one nested URL on the published site, including keyboard use and mobile width.
-
-## Publish and register
-
-When the actual tool is ready, in the **new tool repository** set **Settings → Pages → Build and deployment →
-Source → GitHub Actions**. Push to `main`, or manually run **Browser tool · Check and
-publish** after enabling Pages. If the initial deployment ran before Pages was enabled,
-enable it and rerun. PRs only check/build and provide a downloadable preview artifact.
-
-Keep `{{VISIT_COUNTER}}` in the page head and `{{ISSUE_LINK}}` in the footer when replacing the starter UI. The build enables these for initialized CoolCode repositories. The shared counter records aggregate opens on coolcode.ca by public tool ID. Toolbox inputs and URL parameters are excluded. The issue link opens a reporting form with the tool already selected.
-
-Keep app-owned asset paths and module imports relative. Check `https://coolcode.ca/my-tool/`.
-Do not add a CNAME or set `coolcode.ca` as this project's custom domain; the account
-site supplies it. Only successful `main` builds deploy.
-
-After verifying the app, copy the reviewed object from `tool.json` into `data/tools.json`
-in [the main site](https://github.com/jsdyer/jsdyer.github.io). Each tool still builds
-independently. The hub generates the visitor Worker ID list, watchdog targets and sitemap; deploy and verify the affected services before considering the release complete. Update the hub record when listing metadata changes; the hub is the
-authority for discovery. Every change must follow the [mandatory lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md). App-only changes may leave integrations unchanged, but this must be checked; documentation, source fields, schedules and registration changes also require the hub update.
-
-The main site separates **Use in your browser** from **Install yourself**. An app
-that asks for a file is still a browser tool. Standalone Linux packages should start
-in their own repositories with their own build/release workflow, rather than copying
-this browser-only scaffold. Their hub record uses `access: "install"`, links to an
-installation guide, and includes `requirements`.
-
-## Files
-
-| Path | Purpose |
-| --- | --- |
-| `tool.json` | Page metadata and a ready-to-copy catalogue record |
-| `web/` | HTML, responsive CSS, DOM interactions and separate model logic |
-| `scripts/build.py` | Escape metadata and build `web/` into `dist/` |
-| `scripts/init.py` | Set a new project's identity |
-| `scripts/add_schedule_guard.py` | Add an opt-in guard for explicitly selected scheduled collectors |
-| `tests/` | Application and builder tests |
-| `.github/workflows/pages.yml` | Check PRs and publish successful main builds |
-| `AGENTS.md` | Instructions for future coding work |
-
-Namespace optional storage as `coolcode:<tool-id>:<key>`; CoolCode paths share a
-browser origin. Don't save pasted text/uploads by default. Document external APIs
-and send only the information needed for the selected action. Never embed secrets.
-
-Scheduled refresh is opt-in. Validate source data before deploying, display its date,
-and preserve the last good deployment on failure. Public-repository schedules can
-stop after 60 days without repository activity.
-
-When adding a collector with `on.schedule`, also keep `workflow_dispatch` available
-for the independent Linux server scheduler. Generate a separate schedule guard,
-listing every scheduled collector in the repository:
-
-```sh
-python3 scripts/add_schedule_guard.py --repository jsdyer/my-tool .github/workflows/pages.yml
-```
-
-Replace the repository and workflow paths with the real values. Review the generated
-allowlist, commit `.github/workflows/schedule-guard.yml`, and verify its first push
-run. Re-run the command with the complete list when adding, renaming or removing a
-collector. The guard runs weekly, independently of collector failures, and calls
-GitHub's enable-workflow API for those paths and itself. It restores workflows
-disabled for inactivity and preserves manually disabled workflows. It does not
-fetch data, create dummy commits or change source/check timestamps.
-
-This is an interim mitigation: GitHub does not document active-workflow renewal as
-a permanent exemption, and scheduled runs can be delayed or dropped. Register the
-collector and its freshness expectations in the independent server scheduler too.
-Document its real data check, collection and publication steps in the tool README.
-The starter has no scheduled collector and therefore ships no recurring guard job.
-
-Templates don't propagate future edits automatically. Adopt fixes explicitly and
-consider a versioned reusable workflow once several tools confirm the shared process.
-Choose and add the intended software license before distributing a new project.
-
-## Search metadata
-
-Initialize the page title with a concise task phrase, while keeping the creative
-app name in `--title`:
-
-```sh
-python3 scripts/init.py line-cleaner --title "Line Cleaner" --description "Trim lines and remove exact duplicates in your browser." --search-title "Trim Lines & Remove Duplicates"
-```
-
-The build adds static `WebApplication` JSON-LD, a free CAD offer and social metadata.
-For initialized jsdyer tools it also adds the canonical CoolCode URL. Forks and the
-uninitialized template do not claim a CoolCode canonical. Review the application
-category in `scripts/build.py` when adapting the tool; the starter is a utility.
-Do not invent ratings or reviews. Search markup does not guarantee a rich result.
-
-For a saved public dataset, pass Dataset objects to `add_search_metadata` from the
-app builder, with actual source attribution, licence, coverage and download URLs.
-Derive counts and dates from the same snapshot used by the app and show those details
-on the page. Keep source edition, retrieval and page-build time distinct. Omit an
-unknown source modification date instead of setting it to the current build time.
-Read the hub's `docs/search-discovery.md` for the release checklist.
-
-## Publish a preconfigured common-use page
-
-Choose a task that works on arrival. Give it its own HTML title, heading, short description, and a starting result a visitor can change. The starter can build reviewed pages from a repository-level `common-pages/` directory. The optional example under `examples/` cleans a duplicate city list and shows the original and cleaned values in its first HTML response.
-
-To preview the example with the starter application:
-
-```sh
-cp -r examples/common-pages common-pages
-python3 scripts/build.py
 python3 -m http.server 8000 --directory dist
 ```
 
-Open `http://localhost:8000/remove-duplicate-cities/` and edit the list. New tools can use their own calculator, filters and source data in place of this example. For each published page:
+Set CHROMIUM_PATH to an existing Chromium executable if available. Verify the populated comparison, search, partial previews, navigation and print at desktop and phone widths. Push only reviewed source, tests and data to main using the GitHub noreply identity. The Pages workflow checks changes and publishes the generated site after a passing main build. Pull requests only test and package previews. Follow the [CoolCode lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md) for live comparisons, guide, repository inventory, fixed edition review, visitor registration and sitemap.
 
-1. Add its directory slug, task title and description to `common-pages/manifest.json` and its HTML to `common-pages/<slug>.html`. The builder accepts one lowercase slug per page.
-2. Reference shared assets through `{{ASSET_PREFIX}}` in that HTML, retain the root tool ID and reporting placeholders, and use relative links within the tool. The builder generates that page's canonical and social metadata. The primary landing page keeps its existing search title. The root page's `<!-- common-use-links -->` marker renders links to the configured pages.
-3. Test the working preset from its actual directory. Check its static result, editable inputs, canonical, assets and stats ID. A tool that generates its own pages can perform these same checks in its custom builder.
-4. Add a matching entry to the existing tool's hub record in `data/tools.json`, for example `"use_cases": [{"title": "Remove duplicate cities from a list", "path": "remove-duplicate-cities/"}]`. Push the working app, verify the public URL, then publish its catalogue and sitemap entry.
+## Credits
 
-The default build publishes only the main tool. Publishing an example requires explicitly copying or authoring its definitions. Keep personal inputs and transient combinations out of common-use URLs.
+See the [MTGJSON MIT notice and source credits](web/data/NOTICE.txt).
+
+Card Chronicle is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy). Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.

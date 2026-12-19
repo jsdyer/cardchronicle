@@ -9,6 +9,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 from navigation import finish_navigation
+from import_sets import check_snapshot
 from search_metadata import add_search_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,7 +73,7 @@ def is_coolcode(tool):
             and tool["source"].rstrip("/") == f"https://github.com/jsdyer/{slug}")
 
 
-def render_page(page, tool, asset_prefix):
+def render_page(page, tool, asset_prefix, snapshot=None):
     page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
     for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
         placeholder = "{{" + token + "}}"
@@ -91,9 +92,27 @@ def render_page(page, tool, asset_prefix):
         if placeholder not in page:
             raise ValueError(f"Missing template placeholder: {placeholder}")
         page = page.replace(placeholder, markup if on_coolcode else "")
+    datasets = []
+    if snapshot:
+        first, last = (snapshot["sets"][i]["releaseDate"] for i in (0, -1))
+        summary = (f"MTGJSON {snapshot['version']} lists {snapshot['count']} set codes dated {first} to {last}. "
+                   f"Comparisons exclude {snapshot['previewCount']} previews in the {snapshot['edition']} edition.")
+        page = page.replace("{{EDITION}}", escape(snapshot["edition"]))
+        page = page.replace("{{INVENTORY}}", escape(summary))
+        if on_coolcode and slug == "cardchronicle":
+            base = "https://coolcode.ca/cardchronicle/"
+            datasets.append({
+                "@type": "Dataset", "@id": base + "#inventory", "url": base + "#sources",
+                "name": "Card Chronicle · MTGJSON set codes and sizes", "description": summary,
+                "temporalCoverage": f"{first}/{last}", "version": snapshot["version"],
+                "isBasedOn": snapshot["source"], "license": base + "data/NOTICE.txt",
+                "creator": {"@type": "Organization", "name": "CoolCode.ca"},
+                "distribution": {"@type": "DataDownload", "encodingFormat": "application/json",
+                                 "contentUrl": base + "data/sets.json"},
+            })
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    return add_search_metadata(page, tool, category="ReferenceApplication", datasets=datasets)
 
 
 def build(root=ROOT):
@@ -102,6 +121,7 @@ def build(root=ROOT):
     if output.is_symlink():
         raise ValueError("dist must not be a symlink")
     web = root / "web"
+    snapshot = check_snapshot(web / "data/sets.json")
     if web.is_symlink() or any(p.is_symlink() for p in web.rglob("*")):
         raise ValueError("web/ must not contain symlinks")
     with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
@@ -115,7 +135,7 @@ def build(root=ROOT):
         if common and marker not in page:
             raise ValueError("Add the common-use-links marker to the main page")
         page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
+        index.write_text(render_page(page, tool, "./", snapshot), encoding="utf-8")
         for entry in common:
             directory = stage / entry["slug"]
             if directory.exists():
